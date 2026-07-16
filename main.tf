@@ -1,54 +1,23 @@
 provider "aws" {
-    region = "us-west-1"
+  region = "us-east-1"
 }
+variable vpc_cidr_blocks {}
+variable subnet_cidr_blocks {}
+variable avail_zone {}
+variable env_prefix {}
 
-variable "cidr_blocks" {
-  description = "cidr blocks and name tags for vpcs and subnets"
-  type = list(object({
-    cidr_block = string,
-    name = string
-  }))
-}
-
-variable avail_zone {
-    
-}
-
-# variable "vpc_cidr_block" {
-#     description = "vpc cidr block"
-# }
-
-variable "environment" {
-    description = "deployment environment"
-}
-
-resource "aws_vpc" "dev-vpc" {
-    cidr_block = var.cidr_blocks[0].cidr_block
+resource "aws_vpc" "myapp-vpc" {
+    cidr_block = var.vpc_cidr_blocks
     tags = {
-        Name: var.cidr_blocks[0].name,
+        Name: "${var.env_prefix}-vpc"
     }
 }
 
-resource "aws_subnet" "dev-subnet-1" {
-    vpc_id = aws_vpc.dev-vpc.id
-    cidr_block = var.cidr_blocks[1].cidr_block
-    availability_zone = "us-west-1a"
+resource "aws_subnet" "myapp-subnet-1" {
+    vpc_id = aws_vpc.myapp-vpc.id
+    cidr_block = var.subnet_cidr_blocks
+    availability_zone = var.avail_zone
     tags = {
-        Name: var.cidr_blocks[1].name
+        Name: "${var.env_prefix}-subnet-1"
     }
 }
-
-output dev-vpc-id {
-  value       = aws_vpc.dev-vpc.id
-  sensitive   = true
-  description = "outputs id for dev vpc"
-  depends_on  = []
-}
-
-output dev-subnet-id {
-  value       = aws_subnet.dev-subnet-1.id
-  sensitive   = true
-  description = "outputs id for dev subnet 1"
-  depends_on  = []
-}
-
