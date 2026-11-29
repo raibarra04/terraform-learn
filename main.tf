@@ -45,31 +45,32 @@ resource "aws_default_route_table" "myapp-main-rtb" {
 
 resource "aws_security_group" "myapp-sg" {
     name = "myapp-sg"
+    description = "Allow TLS inbound traffic and all outbound traffic"
     vpc_id = aws_vpc.myapp-vpc.id
 
-    ingress {
-        from_port = 22
-        to_port = 22
-        protocol = "TCP"
-        cidr_blocks = [var.my_ip]
-    }
-
-    ingress {
-        from_port = 8080
-        to_port = 8080
-        protocol = "TCP"
-        cidr_blocks = ["0.0.0.0/0"]
-    }
-
-    egress {
-        from_port = 0
-        to_port = 0
-        protocol = "-1"
-        cidr_blocks = ["0.0.0.0/0"]
-        prefix_list_ids = []
-    }
-
     tags = {
-        Name = "${var.env_prefix}-sg"
-    }
+        Name = "${var.env_prefix}-myapp-sg"
+  }
+}
+
+resource "aws_vpc_security_group_ingress_rule" "myapp-allow-ssh-ipv4" {
+    security_group_id = aws_security_group.myapp-sg.id
+    cidr_ipv4         = var.my_ip
+    from_port         = 22
+    ip_protocol       = "TCP"
+    to_port           = 22
+}
+
+resource "aws_vpc_security_group_ingress_rule" "myapp-allow-tls-ipv4" {
+    security_group_id = aws_security_group.myapp-sg.id
+    cidr_ipv4         = "0.0.0.0/0"
+    from_port         = 8080
+    ip_protocol       = "TCP"
+    to_port           = 8080
+}
+
+resource "aws_vpc_security_group_egress_rule" "myapp-allow-all-traffic-ipv4" {
+    security_group_id = aws_security_group.myapp-sg.id
+    cidr_ipv4         = "0.0.0.0/0"
+    ip_protocol       = "-1" # semantically equivalent to all ports
 }
